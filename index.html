@@ -1,1 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iPhone 18 Pro Max</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
 
+    body {
+      background-color: #050505;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #0d0d12;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      max-width: 420px;
+      width: 100%;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0, 140, 255, 0.15);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(0, 140, 255, 0.15);
+      color: #38bdf8;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .phone-img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      background: #08080c;
+      padding: 12px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+
+    p {
+      color: #94a3b8;
+      font-size: 14px;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #1e293b;
+    }
+
+    .result-box img {
+      width: 100%;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">الإصدار الجديد</span>
+    <!-- استبدل الرابط أدناه برابط صورة الآيفون المباشر -->
+    <img
+      class="phone-img"
+      src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80"
+      alt="iPhone 18 Pro Max"
+    />
+    <h1>iPhone 18 Pro Max</h1>
+    <p>اضغط على زر الحصول بالأسفل لمتابعة العرض ومعاينة التفاصيل.</p>
+
+    <button class="btn" id="claimBtn">الحصول</button>
+
+    <div class="result-box" id="resultBox">
+      <p>تم تأكيد الطلب بنجاح!</p>
+      <img
+        id="revealImg"
+        src="https://cdn.discordapp.com/attachments/1565393908278501389/1575517564128206931/Screenshot___WhatsApp.jpg?ex=6b099292&is=6b084112&hm=6958c85794804e7641df23f43ea22bbb5834544995ddf7f213f9ce095b629a35&"
+        alt="نتيجة العرض"
+      />
+    </div>
+  </div>
+
+  <script>
+    const claimBtn = document.getElementById("claimBtn");
+    const resultBox = document.getElementById("resultBox");
+
+    claimBtn.addEventListener("click", () => {
+      claimBtn.style.display = "none";
+      resultBox.style.display = "block";
+    });
+  </script>
+</body>
+</html>
