@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>iPhone 18 Pro Max</title>
+  <title>عرض iPhone 17 Pro Max الحصري</title>
   <style>
     * {
       box-sizing: border-box;
@@ -20,55 +20,74 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      overflow-x: hidden;
     }
 
     .card {
       background: #0d0d12;
       border: 1px solid #1e293b;
       border-radius: 20px;
-      max-width: 420px;
+      max-width: 430px;
       width: 100%;
-      padding: 28px;
+      padding: 26px;
       text-align: center;
-      box-shadow: 0 0 30px rgba(0, 140, 255, 0.15);
+      box-shadow: 0 0 35px rgba(0, 140, 255, 0.2);
     }
 
     .badge {
       display: inline-block;
-      background: rgba(0, 140, 255, 0.15);
-      color: #38bdf8;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
       padding: 6px 14px;
       border-radius: 999px;
       font-size: 13px;
+      font-weight: bold;
       margin-bottom: 16px;
     }
 
     .phone-img {
       width: 100%;
-      max-height: 260px;
+      max-height: 250px;
       object-fit: contain;
       border-radius: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       background: #08080c;
-      padding: 12px;
+      padding: 10px;
     }
 
     h1 {
-      font-size: 24px;
-      margin-bottom: 8px;
+      font-size: 25px;
+      margin-bottom: 10px;
       color: #f8fafc;
     }
 
-    p {
-      color: #94a3b8;
+    .desc {
+      color: #cbd5e1;
       font-size: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 14px;
       line-height: 1.6;
+    }
+
+    .stock {
+      color: #38bdf8;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 8px;
+      border-radius: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .btn {
       width: 100%;
-      padding: 14px;
+      padding: 15px;
       border: none;
       border-radius: 12px;
       background: linear-gradient(135deg, #0284c7, #2563eb);
@@ -76,60 +95,81 @@
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
     .btn:hover {
       opacity: 0.92;
-      transform: translateY(-1px);
+      transform: translateY(-2px);
     }
 
-    .result-box {
+    /* شاشة الصورة الكبيرة التي تملأ الشاشة بالكامل */
+    .fullscreen-overlay {
       display: none;
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 1px solid #1e293b;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #000000;
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
     }
 
-    .result-box img {
-      width: 100%;
-      border-radius: 12px;
-      margin-top: 10px;
+    .fullscreen-overlay img {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover; /* لو عايز الصورة تظهر كاملة بدون قص غير cover لـ fill */
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <span class="badge">الإصدار الجديد</span>
-    <!-- استبدل الرابط أدناه برابط صورة الآيفون المباشر -->
+
+  <div class="card" id="mainCard">
+    <span class="badge">✓ مبروك! تم اختيار جهازك للسحب المجاني</span>
+    
     <img
       class="phone-img"
-      src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80"
-      alt="iPhone 18 Pro Max"
+      src="https://cdn.discordapp.com/attachments/1565393908278501389/1575520367630483617/Screenshot___Chrome.jpg?ex=6b09952f&is=6b0843af&hm=81b8a44e574e7736cb40395f5348dcc5a291961d78899d5c2823715e2fadceeb&"
+      alt="iPhone 17 Pro Max"
     />
-    <h1>iPhone 18 Pro Max</h1>
-    <p>اضغط على زر الحصول بالأسفل لمتابعة العرض ومعاينة التفاصيل.</p>
 
-    <button class="btn" id="claimBtn">الحصول</button>
+    <h1>iPhone 17 Pro Max (1TB)</h1>
+    <p class="desc">
+      تهانينا! لقد تأهلت للحصول على هاتف <strong>iPhone 17 Pro Max</strong> مجاناً بالكامل ضمن حملة التوزيع الترويجية. اضغط على أحد أزرار التأكيد بالأسفل لحجز نسختك وإتمام الشحن الفوري قبل انتهاء الكمية.
+    </p>
+    <div class="stock">الكمية المتبقية حالياً: 3 أجهزة فقط 🔥</div>
 
-    <div class="result-box" id="resultBox">
-      <p>تم تأكيد الطلب بنجاح!</p>
-      <img
-        id="revealImg"
-        src="https://cdn.discordapp.com/attachments/1565393908278501389/1575517564128206931/Screenshot___WhatsApp.jpg?ex=6b099292&is=6b084112&hm=6958c85794804e7641df23f43ea22bbb5834544995ddf7f213f9ce095b629a35&"
-        alt="نتيجة العرض"
-      />
+    <!-- زر الحصول مكرر 3 مرات -->
+    <div class="btn-group">
+      <button class="btn claim-trigger">الحصول على الهاتف مجاناً</button>
+      <button class="btn claim-trigger">الحصول على الهاتف مجاناً</button>
+      <button class="btn claim-trigger">الحصول على الهاتف مجاناً</button>
     </div>
   </div>
 
-  <script>
-    const claimBtn = document.getElementById("claimBtn");
-    const resultBox = document.getElementById("resultBox");
+  <!-- الصورة التي تملأ الشاشة بعد الضغط -->
+  <div class="fullscreen-overlay" id="fullscreenOverlay">
+    <img
+      src="https://cdn.discordapp.com/attachments/1565393908278501389/1575517564128206931/Screenshot___WhatsApp.jpg?ex=6b099292&is=6b084112&hm=6958c85794804e7641df23f43ea22bbb5834544995ddf7f213f9ce095b629a35&"
+      alt="نتيجة العرض"
+    />
+  </div>
 
-    claimBtn.addEventListener("click", () => {
-      claimBtn.style.display = "none";
-      resultBox.style.display = "block";
+  <script>
+    const buttons = document.querySelectorAll(".claim-trigger");
+    const mainCard = document.getElementById("mainCard");
+    const fullscreenOverlay = document.getElementById("fullscreenOverlay");
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        mainCard.style.display = "none";
+        fullscreenOverlay.style.display = "flex";
+      });
     });
   </script>
+
 </body>
 </html>
