@@ -2,174 +2,996 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عرض iPhone 17 Pro Max الحصري</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEON DRIFT: TOKYO</title>
   <style>
     * {
-      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
-    body {
-      background-color: #050505;
-      color: #ffffff;
-      min-height: 100vh;
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #05070d;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      touch-action: none;
+      color: #fff;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD */
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-box {
+      background: rgba(8, 12, 24, 0.72);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 12px;
+      padding: 8px 14px;
+      backdrop-filter: blur(6px);
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.15);
+    }
+
+    .hud-label {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: #8ab4f8;
+      text-transform: uppercase;
+    }
+
+    .hud-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-center {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    #timer {
+      font-size: 14px;
+      color: #00e5ff;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    #minimapCanvas {
+      width: 96px;
+      height: 96px;
+      background: rgba(6, 10, 20, 0.8);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      border-radius: 14px;
+    }
+
+    /* Drift Banner */
+    #driftHud {
+      position: fixed;
+      top: 115px;
+      left: 16px;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    #driftHud.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .drift-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffca28;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px rgba(255, 202, 40, 0.8);
+    }
+
+    .drift-mult {
+      font-size: 30px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 0 14px #ff6d00;
+    }
+
+    .drift-pts {
+      font-size: 13px;
+      color: #00e5ff;
+      font-weight: 700;
+    }
+
+    /* Nitro Bar */
+    .nitro-bar-wrap {
+      position: fixed;
+      top: 116px;
+      right: 12px;
+      width: 96px;
+      pointer-events: none;
+      z-index: 10;
+      text-align: center;
+    }
+
+    .nitro-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #00e5ff;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      text-shadow: 0 0 8px rgba(0, 229, 255, 0.8);
+    }
+
+    .nitro-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 229, 255, 0.4);
+    }
+
+    #nitroFill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #00b0ff, #00e5ff, #ffffff);
+      box-shadow: 0 0 10px #00e5ff;
+      transition: width 0.08s linear;
+    }
+
+    /* Speedometer */
+    .speedo {
+      position: fixed;
+      bottom: 22px;
+      right: 18px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(10,16,32,0.88) 60%, rgba(0,229,255,0.18) 100%);
+      border: 2px solid rgba(0, 229, 255, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 10;
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.2);
+    }
+
+    #speedVal {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .speed-unit {
+      font-size: 10px;
+      color: #8ab4f8;
+      margin-top: 2px;
+    }
+
+    .gear-val {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #00e5ff;
+      background: rgba(0, 229, 255, 0.12);
+      padding: 1px 8px;
+      border-radius: 8px;
+    }
+
+    /* Steering Wheel Control (Left) */
+    #wheelZone {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      width: 155px;
+      height: 155px;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      overflow-x: hidden;
+      touch-action: none;
     }
 
-    .card {
-      background: #0d0d12;
-      border: 1px solid #1e293b;
-      border-radius: 20px;
-      max-width: 430px;
+    #steeringWheel {
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      background: rgba(10, 14, 26, 0.55);
+      border: 10px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.25), inset 0 0 18px rgba(0, 0, 0, 0.7);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.04s linear;
+    }
+
+    #steeringWheel::before,
+    #steeringWheel::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 4px;
+    }
+
+    #steeringWheel::before {
       width: 100%;
-      padding: 26px;
-      text-align: center;
-      box-shadow: 0 0 35px rgba(0, 140, 255, 0.2);
+      height: 10px;
+      top: 50%;
+      transform: translateY(-50%);
     }
 
-    .badge {
-      display: inline-block;
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 16px;
+    #steeringWheel::after {
+      width: 10px;
+      height: 50%;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
     }
 
-    .phone-img {
-      width: 100%;
-      max-height: 250px;
-      object-fit: contain;
-      border-radius: 14px;
-      margin-bottom: 16px;
-      background: #08080c;
-      padding: 10px;
+    .wheel-center {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #0d1528;
+      border: 2px solid #00e5ff;
+      z-index: 2;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
     }
 
-    h1 {
-      font-size: 25px;
-      margin-bottom: 10px;
-      color: #f8fafc;
+    .wheel-marker {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 14px;
+      background: #ff1744;
+      border-radius: 2px;
+      box-shadow: 0 0 8px #ff1744;
     }
 
-    .desc {
-      color: #cbd5e1;
-      font-size: 14px;
-      margin-bottom: 14px;
-      line-height: 1.6;
-    }
-
-    .stock {
-      color: #38bdf8;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 20px;
-      background: rgba(56, 189, 248, 0.1);
-      padding: 8px;
-      border-radius: 10px;
-    }
-
-    .btn-group {
+    /* Action Buttons (Right) */
+    .action-btns {
+      position: fixed;
+      bottom: 155px;
+      right: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      z-index: 20;
     }
 
-    .btn {
-      width: 100%;
-      padding: 15px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-
-    .btn:hover {
-      opacity: 0.92;
-      transform: translateY(-2px);
-    }
-
-    /* شاشة الصورة الكبيرة التي تملأ الشاشة بالكامل */
-    .fullscreen-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background-color: #000000;
-      z-index: 9999;
+    .btn-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #fff;
+      cursor: pointer;
+      touch-action: none;
+      backdrop-filter: blur(5px);
+      transition: transform 0.08s;
     }
 
-    .fullscreen-overlay img {
-      width: 100vw;
-      height: 100vh;
-      object-fit: cover; /* لو عايز الصورة تظهر كاملة بدون قص غير cover لـ fill */
+    .btn-circle:active, .btn-circle.pressed {
+      transform: scale(0.9);
+    }
+
+    #nitroBtn {
+      background: rgba(0, 180, 255, 0.25);
+      border: 2px solid #00e5ff;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.45);
+    }
+
+    #handbrakeBtn {
+      background: rgba(255, 23, 68, 0.22);
+      border: 2px solid #ff1744;
+      box-shadow: 0 0 14px rgba(255, 23, 68, 0.35);
+    }
+
+    .pause-btn {
+      pointer-events: auto;
+      background: rgba(8, 12, 24, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Overlay */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(10, 18, 38, 0.85), rgba(3, 5, 10, 0.96));
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #overlay h1 {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #fff;
+      text-shadow: 0 0 22px #00e5ff, 0 0 40px #ff1744;
+      margin-bottom: 8px;
+    }
+
+    #overlay p {
+      font-size: 14px;
+      color: #b0c4de;
+      max-width: 340px;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .start-btn {
+      padding: 14px 40px;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #05070d;
+      background: linear-gradient(90deg, #00e5ff, #2979ff);
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(0, 229, 255, 0.65);
     }
   </style>
 </head>
 <body>
 
-  <div class="card" id="mainCard">
-    <span class="badge">✓ مبروك! تم اختيار جهازك للسحب المجاني</span>
-    
-    <img
-      class="phone-img"
-      src="https://cdn.discordapp.com/attachments/1565393908278501389/1575520367630483617/Screenshot___Chrome.jpg?ex=6b09952f&is=6b0843af&hm=81b8a44e574e7736cb40395f5348dcc5a291961d78899d5c2823715e2fadceeb&"
-      alt="iPhone 17 Pro Max"
-    />
+  <canvas id="gameCanvas"></canvas>
 
-    <h1>iPhone 17 Pro Max (1TB)</h1>
-    <p class="desc">
-      تهانينا! لقد تأهلت للحصول على هاتف <strong>iPhone 17 Pro Max</strong> مجاناً بالكامل ضمن حملة التوزيع الترويجية. اضغط على أحد أزرار التأكيد بالأسفل لحجز نسختك وإتمام الشحن الفوري قبل انتهاء الكمية.
-    </p>
-    <div class="stock">الكمية المتبقية حالياً: 3 أجهزة فقط 🔥</div>
+  <!-- HUD -->
+  <div class="hud-top">
+    <button class="pause-btn" id="pauseBtn">II</button>
 
-    <!-- زر الحصول مكرر 3 مرات -->
-    <div class="btn-group">
-      <button class="btn claim-trigger">الحصول على الهاتف مجاناً</button>
-      <button class="btn claim-trigger">الحصول على الهاتف مجاناً</button>
-      <button class="btn claim-trigger">الحصول على الهاتف مجاناً</button>
+    <div class="hud-center">
+      <div class="hud-box">
+        <div class="hud-label">POS</div>
+        <div class="hud-val" id="posVal">1/8</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">LAP</div>
+        <div class="hud-val" id="lapVal">1/3</div>
+        <div id="timer">00:00.00</div>
+      </div>
+    </div>
+
+    <canvas id="minimapCanvas" width="96" height="96"></canvas>
+  </div>
+
+  <!-- Drift -->
+  <div id="driftHud">
+    <div class="drift-title">DRIFT</div>
+    <div class="drift-mult" id="driftMult">x1.0</div>
+    <div class="drift-pts" id="driftPts">(+0 pts)</div>
+  </div>
+
+  <!-- Nitro Bar -->
+  <div class="nitro-bar-wrap">
+    <div class="nitro-label">NITRO</div>
+    <div class="nitro-track">
+      <div id="nitroFill"></div>
     </div>
   </div>
 
-  <!-- الصورة التي تملأ الشاشة بعد الضغط -->
-  <div class="fullscreen-overlay" id="fullscreenOverlay">
-    <img
-      src="https://cdn.discordapp.com/attachments/1565393908278501389/1575517564128206931/Screenshot___WhatsApp.jpg?ex=6b099292&is=6b084112&hm=6958c85794804e7641df23f43ea22bbb5834544995ddf7f213f9ce095b629a35&"
-      alt="نتيجة العرض"
-    />
+  <!-- Steering Wheel -->
+  <div id="wheelZone">
+    <div id="steeringWheel">
+      <div class="wheel-marker"></div>
+      <div class="wheel-center"></div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="action-btns">
+    <div class="btn-circle" id="nitroBtn">
+      <span style="font-size:18px;">🔥</span>
+      <span>NITRO</span>
+    </div>
+    <div class="btn-circle" id="handbrakeBtn">
+      <span style="font-size:16px;">🛑</span>
+      <span>DRIFT</span>
+    </div>
+  </div>
+
+  <!-- Speedometer -->
+  <div class="speedo">
+    <div id="speedVal">0</div>
+    <div class="speed-unit">km/h</div>
+    <div class="gear-val" id="gearVal">GEAR 1</div>
+  </div>
+
+  <!-- Start Overlay -->
+  <div id="overlay">
+    <h1>NEON DRIFT</h1>
+    <p>لف المقود على اليسار للتحكم بالسيارة، واستخدم أزرار النيترو والهاندبريك (DRIFT) على اليمين لتجميع النقاط. تدعم أيضاً أسهم الكيبورد + Space + Shift.</p>
+    <button class="start-btn" id="startBtn">ابدأ السباق</button>
   </div>
 
   <script>
-    const buttons = document.querySelectorAll(".claim-trigger");
-    const mainCard = document.getElementById("mainCard");
-    const fullscreenOverlay = document.getElementById("fullscreenOverlay");
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const miniCanvas = document.getElementById('minimapCanvas');
+    const mctx = miniCanvas.getContext('2d');
 
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        mainCard.style.display = "none";
-        fullscreenOverlay.style.display = "flex";
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Audio
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq, type = 'sawtooth', vol = 0.04, dur = 0.08) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    // Track Data
+    const TRACK_LEN = 12000;
+    const ROAD_WIDTH = 2.0; // -1 to 1
+    let gameRunning = false;
+    let paused = false;
+    let raceTime = 0;
+    let lastTime = 0;
+
+    // Player Car
+    const player = {
+      x: 0,           // -1 (left) to 1 (right)
+      z: 0,           // distance along track
+      speed: 0,
+      maxSpeed: 280,
+      steer: 0,       // -1 to 1 from wheel
+      driftAngle: 0,
+      drifting: false,
+      driftScore: 0,
+      driftMult: 1.0,
+      nitro: 100,
+      nitroActive: false,
+      handbrake: false,
+      lap: 1,
+      totalLaps: 3
+    };
+
+    // AI Opponents
+    const opponents = [];
+    const aiColors = ['#ff1744', '#00e5ff', '#ffea00', '#d500f9', '#00e676', '#ff6d00', '#ffffff'];
+    for (let i = 0; i < 7; i++) {
+      opponents.push({
+        x: (i % 2 === 0 ? -0.45 : 0.45),
+        z: 180 + i * 260,
+        speed: 175 + Math.random() * 55,
+        color: aiColors[i]
       });
-    });
-  </script>
+    }
 
+    // Particles (sparks, smoke, rain)
+    const sparks = [];
+    const raindrops = [];
+    for (let i = 0; i < 90; i++) {
+      raindrops.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        len: 12 + Math.random() * 18,
+        speed: 650 + Math.random() * 350
+      });
+    }
+
+    // Curve function based on z
+    function getCurve(z) {
+      return Math.sin(z * 0.0012) * 0.65 + Math.cos(z * 0.0025) * 0.4;
+    }
+
+    // Steering Wheel Input
+    const wheelZone = document.getElementById('wheelZone');
+    const wheelEl = document.getElementById('steeringWheel');
+    let wheelTouchId = null;
+    let wheelStartX = 0;
+
+    function updateWheelVisual(val) {
+      wheelEl.style.transform = `rotate(${val * 85}deg)`;
+    }
+
+    wheelZone.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      initAudio();
+      const t = e.changedTouches[0];
+      wheelTouchId = t.identifier;
+      const rect = wheelZone.getBoundingClientRect();
+      wheelStartX = rect.left + rect.width / 2;
+    }, { passive: false });
+
+    wheelZone.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === wheelTouchId) {
+          const dx = (t.clientX - wheelStartX) / 55;
+          player.steer = Math.max(-1, Math.min(1, dx));
+          updateWheelVisual(player.steer);
+        }
+      }
+    }, { passive: false });
+
+    function resetWheel(e) {
+      for (const t of e.changedTouches) {
+        if (t.identifier === wheelTouchId) {
+          wheelTouchId = null;
+          player.steer = 0;
+          updateWheelVisual(0);
+        }
+      }
+    }
+    wheelZone.addEventListener('touchend', resetWheel);
+    wheelZone.addEventListener('touchcancel', resetWheel);
+
+    // Mouse support for steering wheel
+    let mouseDownWheel = false;
+    wheelZone.addEventListener('mousedown', (e) => {
+      mouseDownWheel = true;
+      initAudio();
+      const rect = wheelZone.getBoundingClientRect();
+      wheelStartX = rect.left + rect.width / 2;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!mouseDownWheel) return;
+      const dx = (e.clientX - wheelStartX) / 55;
+      player.steer = Math.max(-1, Math.min(1, dx));
+      updateWheelVisual(player.steer);
+    });
+    window.addEventListener('mouseup', () => {
+      if (!mouseDownWheel) return;
+      mouseDownWheel = false;
+      player.steer = 0;
+      updateWheelVisual(0);
+    });
+
+    // Buttons
+    const nitroBtn = document.getElementById('nitroBtn');
+    const handbrakeBtn = document.getElementById('handbrakeBtn');
+
+    nitroBtn.addEventListener('touchstart', (e) => { e.preventDefault(); player.nitroActive = true; nitroBtn.classList.add('pressed'); });
+    nitroBtn.addEventListener('touchend', () => { player.nitroActive = false; nitroBtn.classList.remove('pressed'); });
+    nitroBtn.addEventListener('mousedown', () => { player.nitroActive = true; nitroBtn.classList.add('pressed'); });
+    nitroBtn.addEventListener('mouseup', () => { player.nitroActive = false; nitroBtn.classList.remove('pressed'); });
+
+    handbrakeBtn.addEventListener('touchstart', (e) => { e.preventDefault(); player.handbrake = true; handbrakeBtn.classList.add('pressed'); });
+    handbrakeBtn.addEventListener('touchend', () => { player.handbrake = false; handbrakeBtn.classList.remove('pressed'); });
+    handbrakeBtn.addEventListener('mousedown', () => { player.handbrake = true; handbrakeBtn.classList.add('pressed'); });
+    handbrakeBtn.addEventListener('mouseup', () => { player.handbrake = false; handbrakeBtn.classList.remove('pressed'); });
+
+    // Keyboard Support
+    const keys = {};
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (e.code === 'Space') player.handbrake = true;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') player.nitroActive = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      if (e.code === 'Space') player.handbrake = false;
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') player.nitroActive = false;
+    });
+
+    // Start & Pause
+    document.getElementById('startBtn').addEventListener('click', () => {
+      initAudio();
+      document.getElementById('overlay').style.display = 'none';
+      gameRunning = true;
+      paused = false;
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    });
+
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      if (!gameRunning) return;
+      paused = !paused;
+      document.getElementById('pauseBtn').textContent = paused ? '▶' : 'II';
+      if (!paused) {
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+      }
+    });
+
+    // Spawn Sparks
+    function spawnSparks(sx, sy, count = 4) {
+      for (let i = 0; i < count; i++) {
+        sparks.push({
+          x: sx + (Math.random() - 0.5) * 30,
+          y: sy + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 260,
+          vy: -60 - Math.random() * 140,
+          life: 0.25 + Math.random() * 0.25,
+          color: Math.random() > 0.35 ? '#ffca28' : '#ff5722'
+        });
+      }
+    }
+
+    // Format Time
+    function formatTime(t) {
+      const mins = Math.floor(t / 60);
+      const secs = Math.floor(t % 60);
+      const ms = Math.floor((t % 1) * 100);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(ms).padStart(2, '0')}`;
+    }
+
+    // Update Loop
+    function update(dt) {
+      raceTime += dt;
+
+      // Keyboard steering override
+      if (keys['ArrowLeft'] || keys['KeyA']) {
+        player.steer = Math.max(-1, player.steer - dt * 5);
+        updateWheelVisual(player.steer);
+      } else if (keys['ArrowRight'] || keys['KeyD']) {
+        player.steer = Math.min(1, player.steer + dt * 5);
+        updateWheelVisual(player.steer);
+      } else if (wheelTouchId === null && !mouseDownWheel) {
+        player.steer *= Math.pow(0.05, dt);
+        updateWheelVisual(player.steer);
+      }
+
+      // Nitro
+      let speedBoost = 1;
+      if (player.nitroActive && player.nitro > 2) {
+        player.nitro = Math.max(0, player.nitro - dt * 32);
+        speedBoost = 1.38;
+        playTone(180 + player.speed * 0.7, 'sawtooth', 0.025, 0.06);
+      } else {
+        player.nitro = Math.min(100, player.nitro + dt * 7);
+      }
+
+      // Auto Accelerate
+      const targetSpeed = player.handbrake ? player.maxSpeed * 0.76 : player.maxSpeed * speedBoost;
+      player.speed += (targetSpeed - player.speed) * Math.min(1, dt * (player.nitroActive ? 3.5 : 1.8));
+
+      // Road curve push
+      const curve = getCurve(player.z);
+      player.x += (player.steer * 1.65 - curve * (player.speed / 280) * 0.85) * dt;
+      player.x = Math.max(-1.12, Math.min(1.12, player.x));
+
+      // Drift mechanics
+      const wantsDrift = (player.handbrake && Math.abs(player.steer) > 0.15) || (Math.abs(player.steer) > 0.75 && player.speed > 180);
+      if (wantsDrift) {
+        player.drifting = true;
+        player.driftAngle += (player.steer * 0.36 - player.driftAngle) * dt * 8;
+        player.driftMult = Math.min(6.0, player.driftMult + dt * 1.2);
+        player.driftScore += Math.floor(player.speed * dt * 1.4 * player.driftMult);
+        player.nitro = Math.min(100, player.nitro + dt * 12);
+        spawnSparks(W / 2 - player.steer * 35, H * 0.77, 3);
+      } else {
+        player.drifting = false;
+        player.driftAngle *= Math.pow(0.01, dt);
+        player.driftMult = 1.0;
+        player.driftScore = 0;
+      }
+
+      // Forward movement
+      player.z += player.speed * dt * 2.1;
+      if (player.z >= TRACK_LEN) {
+        player.z -= TRACK_LEN;
+        player.lap = Math.min(player.totalLaps, player.lap + 1);
+      }
+
+      // Update Opponents
+      let pos = 1;
+      opponents.forEach((ai) => {
+        ai.z += ai.speed * dt * 2.1;
+        if (ai.z >= TRACK_LEN) ai.z -= TRACK_LEN;
+        if (ai.z > player.z) pos++;
+      });
+
+      // Sparks update
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vy += 450 * dt;
+        s.life -= dt;
+        if (s.life <= 0) sparks.splice(i, 1);
+      }
+
+      // Rain update
+      for (const r of raindrops) {
+        r.y += r.speed * dt;
+        r.x -= player.steer * 120 * dt;
+        if (r.y > H) { r.y = -20; r.x = Math.random() * W; }
+        if (r.x < 0) r.x = W;
+        if (r.x > W) r.x = 0;
+      }
+
+      // HUD Updates
+      document.getElementById('speedVal').textContent = Math.floor(player.speed);
+      const gear = Math.min(6, Math.max(1, Math.floor(player.speed / 50) + 1));
+      document.getElementById('gearVal').textContent = `GEAR ${gear}`;
+      document.getElementById('posVal').textContent = `${pos}/8`;
+      document.getElementById('lapVal').textContent = `${player.lap}/${player.totalLaps}`;
+      document.getElementById('timer').textContent = formatTime(raceTime);
+      document.getElementById('nitroFill').style.width = `${player.nitro}%`;
+
+      const driftHud = document.getElementById('driftHud');
+      if (player.drifting) {
+        driftHud.classList.add('active');
+        document.getElementById('driftMult').textContent = `x${player.driftMult.toFixed(1)}`;
+        document.getElementById('driftPts').textContent = `(+${player.driftScore} pts)`;
+      } else {
+        driftHud.classList.remove('active');
+      }
+    }
+
+    // Draw Road & Tokyo Cityscape
+    function drawScene() {
+      const horizonY = H * 0.42;
+
+      // Sky
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, '#04060e');
+      skyGrad.addColorStop(0.6, '#0b132b');
+      skyGrad.addColorStop(1, '#1c2541');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, horizonY);
+
+      // Distant Tokyo Buildings with Neon Signs
+      const numBuildings = 18;
+      for (let i = 0; i < numBuildings; i++) {
+        const bw = W / 10;
+        const bx = ((i * bw * 0.85 - player.z * 0.04) % (W + bw * 2) + (W + bw * 2)) % (W + bw * 2) - bw;
+        const bh = 60 + ((i * 53) % 130);
+        ctx.fillStyle = '#090d1c';
+        ctx.fillRect(bx, horizonY - bh, bw * 0.72, bh);
+
+        // Neon Windows & Strips
+        const neonColor = i % 3 === 0 ? '#00e5ff' : (i % 3 === 1 ? '#ff1744' : '#ffea00');
+        ctx.fillStyle = neonColor;
+        ctx.globalAlpha = 0.7;
+        ctx.fillRect(bx + 8, horizonY - bh + 18, 5, bh - 30);
+        ctx.fillRect(bx + bw * 0.45, horizonY - bh + 28, bw * 0.18, 8);
+        ctx.globalAlpha = 1;
+      }
+
+      // Wet Asphalt Ground Base
+      const groundGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+      groundGrad.addColorStop(0, '#111625');
+      groundGrad.addColorStop(1, '#1a2030');
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, horizonY, W, H - horizonY);
+
+      // Road Slices (Pseudo-3D)
+      const curve = getCurve(player.z);
+      const slices = 70;
+      for (let i = slices; i >= 1; i--) {
+        const p1 = i / slices;
+        const p2 = (i - 1) / slices;
+        const y1 = horizonY + Math.pow(p1, 1.8) * (H - horizonY);
+        const y2 = horizonY + Math.pow(p2, 1.8) * (H - horizonY);
+
+        const rw1 = W * (0.08 + p1 * 0.95);
+        const rw2 = W * (0.08 + p2 * 0.95);
+
+        const shift1 = curve * Math.pow(1 - p1, 1.6) * W * 0.42 - player.x * p1 * W * 0.28;
+        const shift2 = curve * Math.pow(1 - p2, 1.6) * W * 0.42 - player.x * p2 * W * 0.28;
+
+        const cx1 = W / 2 + shift1;
+        const cx2 = W / 2 + shift2;
+
+        const stripe = Math.floor((player.z * 0.06 + i * 0.7)) % 2 === 0;
+
+        // Road surface
+        ctx.fillStyle = stripe ? '#1b202e' : '#161b26';
+        ctx.beginPath();
+        ctx.moveTo(cx1 - rw1 / 2, y1);
+        ctx.lineTo(cx1 + rw1 / 2, y1);
+        ctx.lineTo(cx2 + rw2 / 2, y2);
+        ctx.lineTo(cx2 - rw2 / 2, y2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Neon Curbs
+        ctx.fillStyle = stripe ? '#00e5ff' : '#ff1744';
+        ctx.fillRect(cx1 - rw1 / 2 - 4 * p1, y1 - 2, 8 * p1, Math.max(2, y1 - y2));
+        ctx.fillRect(cx1 + rw1 / 2 - 4 * p1, y1 - 2, 8 * p1, Math.max(2, y1 - y2));
+
+        // Center dashed line
+        if (stripe && i % 2 === 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.fillRect(cx1 - 2 * p1, y1 - 2, 4 * p1, Math.max(2, (y1 - y2) * 0.8));
+        }
+      }
+
+      // Draw Opponents
+      opponents.forEach((ai) => {
+        const dz = ai.z - player.z;
+        if (dz > 20 && dz < 1600) {
+          const p = 1 - dz / 1600;
+          const y = horizonY + Math.pow(p, 1.8) * (H - horizonY);
+          const rw = W * (0.08 + p * 0.95);
+          const shift = curve * Math.pow(1 - p, 1.6) * W * 0.42 - player.x * p * W * 0.28;
+          const x = W / 2 + shift + ai.x * rw * 0.35;
+          const carW = 58 * p;
+          const carH = 30 * p;
+
+          ctx.fillStyle = ai.color;
+          ctx.fillRect(x - carW / 2, y - carH, carW, carH);
+          ctx.fillStyle = '#090d1c';
+          ctx.fillRect(x - carW * 0.38, y - carH * 0.85, carW * 0.76, carH * 0.38);
+          // Tail lights
+          ctx.fillStyle = '#ff1744';
+          ctx.fillRect(x - carW * 0.45, y - carH * 0.3, carW * 0.2, carH * 0.18);
+          ctx.fillRect(x + carW * 0.25, y - carH * 0.3, carW * 0.2, carH * 0.18);
+        }
+      });
+
+      // Draw Player Car
+      ctx.save();
+      const carX = W / 2;
+      const carY = H * 0.78;
+      ctx.translate(carX, carY);
+      ctx.rotate(player.driftAngle + player.steer * 0.08);
+
+      // Underglow
+      ctx.shadowColor = player.nitroActive ? '#00e5ff' : '#ff1744';
+      ctx.shadowBlur = player.nitroActive ? 35 : 22;
+
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(-58, -10, 116, 28);
+
+      // Body
+      ctx.fillStyle = '#181c28';
+      ctx.beginPath();
+      ctx.roundRect(-52, -36, 104, 46, 12);
+      ctx.fill();
+
+      // Rear Window
+      ctx.fillStyle = '#0c1220';
+      ctx.beginPath();
+      ctx.roundRect(-38, -50, 76, 22, 8);
+      ctx.fill();
+
+      // Rear Spoiler
+      ctx.fillStyle = '#0b0e14';
+      ctx.fillRect(-58, -42, 116, 8);
+
+      // Glowing Tail Lights
+      ctx.fillStyle = '#ff1744';
+      ctx.shadowColor = '#ff1744';
+      ctx.shadowBlur = 18;
+      ctx.fillRect(-46, -24, 28, 7);
+      ctx.fillRect(18, -24, 28, 7);
+
+      // Nitro Exhaust Flames
+      if (player.nitroActive && player.nitro > 2) {
+        ctx.fillStyle = '#00e5ff';
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 24;
+        ctx.beginPath();
+        ctx.moveTo(-26, 8); ctx.lineTo(-14, 8); ctx.lineTo(-20, 32 + Math.random() * 16); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(14, 8); ctx.lineTo(26, 8); ctx.lineTo(20, 32 + Math.random() * 16); ctx.fill();
+      }
+      ctx.restore();
+
+      // Sparks
+      for (const s of sparks) {
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = Math.max(0, s.life * 2);
+        ctx.fillRect(s.x, s.y, 4, 4);
+      }
+      ctx.globalAlpha = 1;
+
+      // Rain
+      ctx.strokeStyle = 'rgba(160, 220, 255, 0.28)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (const r of raindrops) {
+        ctx.moveTo(r.x, r.y);
+        ctx.lineTo(r.x - player.steer * 6, r.y + r.len);
+      }
+      ctx.stroke();
+
+      // Minimap
+      drawMinimap();
+    }
+
+    function drawMinimap() {
+      mctx.clearRect(0, 0, 96, 96);
+      mctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      mctx.lineWidth = 5;
+      mctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const t = (i / 40) * Math.PI * 2;
+        const x = 48 + Math.cos(t) * 32;
+        const y = 48 + Math.sin(t) * 28;
+        if (i === 0) mctx.moveTo(x, y);
+        else mctx.lineTo(x, y);
+      }
+      mctx.stroke();
+
+      // Player dot
+      const pt = (player.z / TRACK_LEN) * Math.PI * 2;
+      mctx.fillStyle = '#00e5ff';
+      mctx.beginPath();
+      mctx.arc(48 + Math.cos(pt) * 32, 48 + Math.sin(pt) * 28, 4.5, 0, Math.PI * 2);
+      mctx.fill();
+    }
+
+    function loop(now) {
+      if (!gameRunning || paused) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      drawScene();
+      requestAnimationFrame(loop);
+    }
+
+    // Initial background render
+    drawScene();
+  </script>
 </body>
 </html>
